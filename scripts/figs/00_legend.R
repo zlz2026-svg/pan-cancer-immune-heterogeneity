@@ -33,6 +33,21 @@ mm_rect <- function(x0, y0, x1, y1) {
   data.frame(xmin = x0, xmax = x1, ymin = y0, ymax = y1)
 }
 
+# Rounded rectangle as a closed polygon (ggplot2 has no native round-rect geom).
+# Vertices run anticlockwise from the north-east corner so that consecutive arcs
+# are joined by the four straight sides -- going clockwise instead leaves the
+# right-hand side unjoined and the fill rule punches a hole in the card.
+mm_roundrect <- function(x0, y0, x1, y1, r = 1.5, id = 1L, n = 8) {
+  r <- min(r, (x1 - x0) / 2, (y1 - y0) / 2)
+  cx <- c(x1 - r, x0 + r, x0 + r, x1 - r)   # NE, NW, SW, SE
+  cy <- c(y1 - r, y1 - r, y0 + r, y0 + r)
+  a0 <- c(0, pi / 2, pi, 3 * pi / 2)
+  do.call(rbind, lapply(seq_len(4), function(k) {
+    a <- seq(a0[k], a0[k] + pi / 2, length.out = n)
+    data.frame(x = cx[k] + r * cos(a), y = cy[k] + r * sin(a), id = id)
+  }))
+}
+
 # Regular triangle / square centred on (cx, cy), sized so that the *bounding box*
 # equals a disc of diameter d.  ggplot2 draws shapes 24 and 22 at the same bounding
 # size as shape 21, so the legend has to match that, not match ink area -- an

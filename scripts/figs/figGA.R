@@ -14,8 +14,12 @@ source("scripts/figs/00_legend.R")
 W <- 183; H <- 120
 
 # ---- Column 1: 31 squares (upper left) -----------------------------------
+# Grid block is 21 mm wide (6 x 2.5 mm + 5 x 1.2 mm) and centred in the 6-58 mm
+# column; the grid plus its three caption lines is then centred vertically.
 sq <- 2.5; gap <- 1.2
-grid_x0 <- 8; grid_y0 <- 110
+grid_w <- 6 * sq + 5 * gap
+grid_x0 <- 6 + (52 - grid_w) / 2
+grid_y0 <- 85
 n_endo <- 14; n_meso <- 10; n_ecto <- 7
 types <- c(rep("endoderm", n_endo), rep("mesoderm", n_meso), rep("ectoderm", n_ecto))
 sq_df <- do.call(rbind, lapply(seq_along(types), function(i) {
@@ -28,14 +32,18 @@ sq_df$fill <- GERM_COL[types]
 
 c1_base <- grid_y0 - 5 * (sq + gap)
 c1_stats <- data.frame(
-  x = grid_x0 + 2.5 * (sq + gap),
+  x = grid_x0 + grid_w / 2,
   y = c1_base - c(5, 9, 13),
   label = c("31 cancer types", "8,924 tumors", "7 signatures"),
   size = FS$axis_title, stringsAsFactors = FALSE
 )
 
 # ---- Column 2: two-tone bar (middle) -------------------------------------
-bar_x0 <- 63; bar_x1 <- 125; bar_y0 <- 65.5; bar_y1 <- 70.5
+# 60 mm long, centred horizontally in the 63-127 mm column and vertically in the
+# body area (y 24-112 mm) so the three columns sit on one optical line.
+bar_len <- 60; bar_cx <- 95
+bar_x0 <- bar_cx - bar_len / 2; bar_x1 <- bar_cx + bar_len / 2
+bar_y0 <- 65.5; bar_y1 <- 70.5
 bar_mid <- bar_x0 + (bar_x1 - bar_x0) / 2
 bar <- data.frame(
   xmin = c(bar_x0, bar_mid + 0.5), xmax = c(bar_mid - 0.5, bar_x1),
@@ -48,8 +56,8 @@ arrow_l <- data.frame(x = c(bar_x0, bar_x0 - 2.2, bar_x0),
 arrow_r <- data.frame(x = c(bar_x1, bar_x1 + 2.2, bar_x1),
                       y = c(arrow_cy + 1.6, arrow_cy, arrow_cy - 1.6))
 c2_lab <- data.frame(
-  x = (bar_x0 + bar_x1) / 2,
-  y = c(bar_y1 + 6.5, bar_y0 - 6.0),
+  x = bar_cx,
+  y = c(bar_y1 + 7.0, bar_y0 - 6.5),
   label = c("I\u00b2 = 51\u201386%", "Direction reversal"),
   size = c(FS$axis_title, FS$label), stringsAsFactors = FALSE
 )
@@ -62,15 +70,17 @@ cards <- data.frame(
   stringsAsFactors = FALSE
 )
 card_x0 <- 132; card_x1 <- 177; card_h <- 13; card_gap <- 2
-card_y0 <- 108 - (seq_len(nrow(cards)) - 1) * (card_h + card_gap)
+# 5 x 13 + 4 x 2 = 73 mm tall: start at 104.5 so the stack ends at 31.5, centred
+# on the same optical line as the other two columns.
+card_y0 <- 104.5 - (seq_len(nrow(cards)) - 1) * (card_h + card_gap)
 card_df <- do.call(rbind, lapply(seq_len(nrow(cards)), function(i) {
-  mm_rect(card_x0, card_y0[i] - card_h, card_x1, card_y0[i])
+  mm_roundrect(card_x0, card_y0[i] - card_h, card_x1, card_y0[i], r = 1.5, id = i)
 }))
 card_text <- do.call(rbind, lapply(seq_len(nrow(cards)), function(i) {
   rbind(
-    data.frame(x = card_x0 + 2.5, y = card_y0[i] - 3.2, label = cards$name[i],
-               colour = PAL$ink2, size = FS$label, stringsAsFactors = FALSE),
-    data.frame(x = card_x0 + 2.5, y = card_y0[i] - 7.6, label = cards$value[i],
+    data.frame(x = card_x0 + 2.5, y = card_y0[i] - 3.4, label = cards$name[i],
+               colour = PAL$ink2, size = FS$node, stringsAsFactors = FALSE),
+    data.frame(x = card_x0 + 2.5, y = card_y0[i] - 8.0, label = cards$value[i],
                colour = PAL$ink, size = FS$axis_title, stringsAsFactors = FALSE)
   )
 }))
@@ -93,8 +103,8 @@ p <- mm_canvas(W, H) +
   geom_polygon(data = arrow_r, aes(x = x, y = y), fill = PAL$ink) +
   geom_text(data = c2_lab, aes(x = x, y = y, label = label),
             size = fsp(c2_lab$size), colour = PAL$ink) +
-  geom_rect(data = card_df, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
-            fill = PAL$pale) +
+  geom_polygon(data = card_df, aes(x = x, y = y, group = id),
+               fill = PAL$pale) +
   geom_text(data = card_text, aes(x = x, y = y, label = label, colour = colour),
             size = fsp(card_text$size), hjust = 0) +
   scale_colour_identity() +

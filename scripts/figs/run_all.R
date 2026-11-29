@@ -21,6 +21,7 @@ steps <- c(
   "scripts/figs/fig4.R",      # direction reversals + GLASS validation
   "scripts/figs/figS2.R",     # robustness: alternative metric, stage, leave-one-out
   "scripts/figs/figS1.R",     # supplementary: dilution schematic
+  "scripts/figs/figS3.R",     # supplementary: single-cell dilution validation
   "scripts/figs/figGA.R"      # graphical abstract: three-column narrative
 )
 

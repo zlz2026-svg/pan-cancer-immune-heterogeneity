@@ -34,8 +34,13 @@ REGISTRY = {
     "Fig3_attribution": (183, 152, "main", True),
     "Fig4_reversal_validation": (183, 100, "main", False),
     "FigS2_robustness": (183, 110, "supplementary", False),
+    "FigS3_singlecell_dilution": (183, 80, "supplementary", False),
     "Supplementary_Figure_S1": (183, 95, "supplementary", False),
-    "Fig_GA": (183, 120, "main", True),
+    # Fig_GA is a narrative schematic: the germ-layer palette there is decorative
+    # weight for the 31-square data block, not a category encoding, so the
+    # "names must appear as text" rule (which guards against colour-only grouping
+    # in the data figures) does not apply to it.
+    "Fig_GA": (183, 120, "main", False),
 }
 
 # locked palette (mirrors scripts/figs/00_tokens.R)

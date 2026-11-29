@@ -46,6 +46,7 @@ REGISTRY = {
     "Fig3_attribution": (183, 152),
     "Fig4_reversal_validation": (183, 100),
     "FigS2_robustness": (183, 110),
+    "FigS3_singlecell_dilution": (183, 80),
     "Supplementary_Figure_S1": (183, 95),
     "Fig_GA": (183, 120),
 }
