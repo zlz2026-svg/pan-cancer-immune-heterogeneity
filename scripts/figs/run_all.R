@@ -10,6 +10,13 @@ root <- getwd()
 if (!file.exists(file.path(root, "data", "cancer_meta.csv")))
   stop("Run this from the project root (data/cancer_meta.csv not found).")
 
+# Fail fast, and fail with an explanation: every figure input is declared in
+# 00_inputs.R together with the script that produces it.  Without this, a
+# deleted dependency surfaces as a bare "cannot open file" three steps later.
+source("scripts/figs/00_inputs.R")
+check_inputs()
+write_manifest()
+
 rscript <- file.path(R.home("bin"), "Rscript.exe")
 if (!file.exists(rscript)) rscript <- file.path(R.home("bin"), "Rscript")
 

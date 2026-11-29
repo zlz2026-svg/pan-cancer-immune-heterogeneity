@@ -2,8 +2,11 @@
 .workbuddy/
 
 # 原始数据（TCGA 受控访问，需 GDC/dbGaP 授权）
+# 例外：cancer_meta.csv 由 run_specB.R 生成、01_data.R 直接读取，只有 1.2 KB，
+# 重建需要重跑 740 MB 矩阵。不跟踪它 = 删了就找不回来。
 00-原始数据/
-data/
+data/*
+!data/cancer_meta.csv
 
 # 中间产物与工作记录
 01-中间产物/
@@ -16,8 +19,9 @@ data/
 references/
 文献笔记/
 
-# 图表（暂不公开）
-figures/
+# 图表（暂不公开；但 briefs/ 是文本规格，要版本化——KIMEO 指令就在里面）
+figures/*
+!figures/briefs/
 
 # 内部待办清单
 【1119】次日待办V1.md
@@ -29,7 +33,8 @@ results/meta_regression_v2.txt
 results/meta_regression_v3.txt
 results/meta_regression_v4.txt
 results/geo_validation_summary.txt
-results/glass_expr_clin.csv
+# results/glass_expr_clin.csv 不再忽略：33 KB，是 run_glass_validation.R 的输入缓存，
+# 删了只能重新下载 GLASS 表达矩阵（网络受限时等于丢失）。
 results/specB/B2_attribution_preview.txt
 
 # 投稿材料包（投稿接收前不公开，2026-11-28 从 02-最终交付 提升到根目录）

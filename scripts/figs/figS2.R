@@ -8,8 +8,13 @@
 # reading one row meant tracking a line across 40 mm.  They are now dumbbells with
 # the names as ordinary row labels.
 source("scripts/figs/00_tokens.R")
+source("scripts/figs/00_inputs.R")
 source("scripts/figs/01_data.R")
 source("scripts/figs/00_legend.R")
+
+# Only the inputs this figure actually reads -- so running figS2 alone does not
+# complain about figS3's data.
+check_inputs(FIGURE_INPUTS[grepl("figS2|01_data", FIGURE_INPUTS$used_by), ])
 
 W <- 183; H <- 110
 H_A <- 44; H_C <- 62; GAP <- 4                   # 44 + 4 + 62 = 110

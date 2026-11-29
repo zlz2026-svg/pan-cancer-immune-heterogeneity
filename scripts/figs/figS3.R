@@ -15,7 +15,10 @@
 #        scripts/run_sc_dilution_tests.py).  Only obs-level cell annotations are
 #        used upstream, so no gene expression enters this figure.
 source("scripts/figs/00_tokens.R")
+source("scripts/figs/00_inputs.R")
 source("scripts/figs/00_legend.R")
+
+check_inputs(FIGURE_INPUTS[grepl("figS3", FIGURE_INPUTS$used_by), ])
 
 W <- 183; H <- 80
 TAG_GP <- gpar(fontsize = FS$panel, fontface = "bold", fontfamily = "Arial")
