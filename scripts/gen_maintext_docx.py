@@ -14,8 +14,8 @@ from docx.shared import Pt, Inches, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
 
-SRC = r'E:\1A-AI work\泛癌免疫异质性归因\02-最终交付\【1129】正文V18.md'
-FP = r'E:\1A-AI work\泛癌免疫异质性归因\投稿材料包\npjPrecisionOncology\02-正文MainText\【1129】正文V18投稿稿.docx'
+SRC = r'E:\1A-AI work\泛癌免疫异质性归因\02-最终交付\【1206】正文V19.3.md'
+FP = r'E:\1A-AI work\泛癌免疫异质性归因\投稿材料包\npjPrecisionOncology\02-正文MainText\【1206】正文V19.3投稿稿.docx'
 
 lines = open(SRC, encoding='utf-8').read().split('\n')
 

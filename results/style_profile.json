@@ -51,28 +51,29 @@
     }
   },
   "draft": {
-    "words": 5809,
-    "sentences": 220,
-    "sent_len_median": 22.0,
+    "words": 6511,
+    "sentences": 251,
+    "sent_len_median": 23,
     "sent_len_q1": 13.0,
-    "sent_len_q3": 35.0,
-    "sent_len_mean": 26.0,
-    "sent_gt35_pct": 24.1,
-    "sent_lt12_pct": 18.6,
-    "connective_rate_pct": 1.4,
+    "sent_len_q3": 33.0,
+    "sent_len_mean": 25.6,
+    "sent_gt35_pct": 21.1,
+    "sent_lt12_pct": 17.9,
+    "connective_rate_pct": 1.2,
     "connective_top": {
       "overall": 1,
       "in addition": 1,
       "by contrast": 1
     },
-    "passive_per_1k": 13.94,
-    "hedge_per_1k": 1.55,
-    "booster_per_1k": 3.62,
-    "para_mean_sents": 5.5,
+    "passive_per_1k": 15.21,
+    "hedge_per_1k": 1.38,
+    "booster_per_1k": 3.38,
+    "para_mean_sents": 6,
     "trigram_top": {
       "across cancer types": 11,
       "glass glioma cohort": 6,
       "cancer types with": 6,
+      "proportion of between-cancer": 6,
       "expression and survival": 5,
       "each cancer type": 5,
       "tcell and ifng": 5,
@@ -80,20 +81,19 @@
       "head and neck": 4,
       "hangzhou zhejiang china": 4,
       "tertiary lymphoid structures": 4,
-      "cancer types where": 4,
-      "proliferation gene set": 4
+      "cancer types where": 4
     }
   },
   "delta": {
-    "sent_len_median": 4.0,
-    "sent_len_q3": 7.0,
-    "sent_gt35_pct": 12.2,
-    "sent_lt12_pct": -9.4,
-    "connective_rate_pct": -1.9,
-    "passive_per_1k": 1.79,
-    "hedge_per_1k": -0.54,
-    "booster_per_1k": -0.03,
-    "para_mean_sents": -17.3
+    "sent_len_median": 5.0,
+    "sent_len_q3": 5.0,
+    "sent_gt35_pct": 9.2,
+    "sent_lt12_pct": -10.1,
+    "connective_rate_pct": -2.1,
+    "passive_per_1k": 3.06,
+    "hedge_per_1k": -0.71,
+    "booster_per_1k": -0.27,
+    "para_mean_sents": -16.8
   },
-  "draft_file": "02-最终交付/【1129】正文V18.md"
+  "draft_file": "02-最终交付/【1206】正文V19.2.md"
 }
