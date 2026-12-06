@@ -1,0 +1,15 @@
+[prolifadj LOO] leave-one-cancer-out refit of the adjusted pooled estimates
+input : results/prolif_adj/per_cancer_prolifadj.csv
+output: results/prolif_adj/loo_prolifadj.csv
+
+CD8_cyto   k=31  full HR 0.924 (p 0.0409)  LOO HR 0.907-0.935  LOO p 0.0036-0.0776  p<0.05 in 15/31  robust: no (15/31)
+TLS        k=31  full HR 0.895 (p 0.0010)  LOO HR 0.883-0.906  LOO p 0.0001-0.0031  p<0.05 in 31/31  robust: yes
+CAF        k=31  full HR 1.129 (p 0.0000)  LOO HR 1.110-1.141  LOO p 0.0000-0.0001  p<0.05 in 31/31  robust: yes
+TAN        k=31  full HR 1.058 (p 0.0769)  LOO HR 1.032-1.069  LOO p 0.0334-0.1608  p<0.05 in 3/31  robust: not significant at full sample
+cDC2       k=31  full HR 0.915 (p 0.0054)  LOO HR 0.905-0.929  LOO p 0.0013-0.0147  p<0.05 in 31/31  robust: yes
+IFNg_path  k=31  full HR 0.949 (p 0.2356)  LOO HR 0.924-0.968  LOO p 0.0320-0.4149  p<0.05 in 1/31  robust: not significant at full sample
+
+Note: the CD8 T-cell adjusted estimate is the only one whose significance
+does not survive removing a single cancer type. It is reported in the
+manuscript as a shift in the predicted direction, not as a significant
+protective effect.

@@ -11,7 +11,7 @@
 #
 # 这份文件把"哪个图吃哪个文件、那个文件由谁生成"写成一张表，并在管线启动时
 # 一次性核对。缺文件时的报错长这样：
-#     [00_inputs] 2 of 12 figure inputs are missing:
+#     [00_inputs] 2 of 14 figure inputs are missing:
 #       results/sens/m2_prolif_alt.txt    <- produced by scripts/run_sens_m2.R
 #       results/sens/s2_age_sex.txt       <- produced by scripts/run_sens_s2.R
 #     Re-run the producer(s) above, or restore from git:
@@ -36,7 +36,9 @@ FIGURE_INPUTS <- data.frame(
     "results/specB/leave_one_out_B2.txt",
     "results/sens/m2_prolif_alt.txt",
     "results/sens/s2_age_sex.txt",
-    "results/sc_dilution/sc_bulk_comparison.csv"
+    "results/sc_dilution/sc_bulk_comparison.csv",
+    "results/prolif_adj/pooled_prolifadj.csv",
+    "results/prolif_adj/loo_prolifadj.csv"
   ),
   producer = c(
     "scripts/run_specB.R",
@@ -50,7 +52,9 @@ FIGURE_INPUTS <- data.frame(
     "scripts/run_leave_one_out_B2.R",
     "scripts/run_sens_m2.R",
     "scripts/run_sens_s2.R",
-    "scripts/run_sc_dilution_tests.py"
+    "scripts/run_sc_dilution_tests.py",
+    "scripts/run_sens_prolifadj.R",
+    "scripts/run_prolifadj_loo.R"
   ),
   used_by = c(
     "01_data.R (all main figures)",
@@ -64,7 +68,9 @@ FIGURE_INPUTS <- data.frame(
     "figS2.R (panel c)",
     "figS2.R (panel a) -- NOT a cache",
     "figS2.R (panel b) -- NOT a cache",
-    "figS3.R (both panels)"
+    "figS3.R (both panels)",
+    "figS4.R (panel a)",
+    "figS4.R (panel b)"
   ),
   stringsAsFactors = FALSE
 )

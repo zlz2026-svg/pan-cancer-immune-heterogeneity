@@ -35,6 +35,7 @@ REGISTRY = {
     "Fig4_reversal_validation": (183, 100, "main", False),
     "FigS2_robustness": (183, 110, "supplementary", False),
     "FigS3_singlecell_dilution": (183, 80, "supplementary", False),
+    "FigS4_prolifadj": (183, 100, "supplementary", False),
     "Supplementary_Figure_S1": (183, 95, "supplementary", False),
     # Fig_GA is a narrative schematic: the germ-layer palette there is decorative
     # weight for the 31-square data block, not a category encoding, so the

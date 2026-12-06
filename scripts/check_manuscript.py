@@ -45,6 +45,9 @@ def main():
     ap.add_argument('--allow-added', default=None,
                     help='本次有意新增的数字/编号，逗号分隔（如回填 DOI: "10.5281,24887869,1.4"）。'
                          '只抵扣"新增"，"丢失"永不放行。')
+    ap.add_argument('--allow-removed', default=None,
+                    help='本次有意删除的数字/编号，逗号分隔。删除比新增更危险（读者不会注意到少了什么），'
+                         '因此不留通配、必须逐项申报；未申报的删除一律 FAIL。')
     a = ap.parse_args()
 
     md_raw, md = read_md(a.md)
@@ -58,8 +61,13 @@ def main():
         allowed = Counter({x.strip(): 1 for x in a.allow_added.split(',')}) if a.allow_added else Counter()
         waived = +Counter({k: min(v, allowed.get(k, 0)) for k, v in only_md.items()})
         only_md = only_md - waived
+        allowed_rm = Counter({x.strip(): 1 for x in a.allow_removed.split(',')}) if a.allow_removed else Counter()
+        waived_rm = +Counter({k: min(v, allowed_rm.get(k, 0)) for k, v in only_base.items()})
+        only_base = only_base - waived_rm
         if not only_base and (only_md == Counter() or a.allow_additions):
             note = f'（已声明抵扣 {dict(waived)}）' if waived else ''
+            if waived_rm:
+                note += f'（已声明删除 {dict(waived_rm)}）'
             if only_md:
                 note += f'（只增不改：新增 {sum(only_md.values())} 个数字，零丢失）'
             print(f'A 数字多重集  PASS  {sum(nums(md).values())} 个数字{note}')
@@ -84,15 +92,24 @@ def main():
         print(f'B 引文完整性  PASS  {len(cites)} 处标记 / {len(defs)} 条定义')
 
     # C 交叉引用
-    need = set(re.findall(r'Table S(\d)', md)) | set(re.findall(r'Fig\. S(\d)', md)) | set(re.findall(r'Fig\. (\d)', md))
-    have = set(re.findall(r'\*\*Table S(\d)\.', md)) | set(re.findall(r'\*\*Fig\. S(\d)\.', md)) | set(re.findall(r'\*\*Fig\. (\d)\.', md))
-    miss = sorted(need - have)
+    # Supplementary and main figures are kept in separate key spaces.  A shared
+    # "4" let a defined Fig. 4 satisfy a reference to Fig. S4, so the check passed
+    # on a manuscript that cited a supplementary figure with no legend.
+    need_s = set(re.findall(r'(?:Fig\.|Supplementary Figure) S(\d)', md))
+    need_m = set(re.findall(r'Fig\. (\d)', md))
+    have_s = set(re.findall(r'\*\*(?:Fig\. S|Supplementary Figure S)(\d)\.', md))
+    have_m = set(re.findall(r'\*\*Fig\. (\d)\.', md))
+    miss = ([f'Fig. S{x}' for x in sorted(need_s - have_s, key=int)] +
+            [f'Fig. {x}' for x in sorted(need_m - have_m, key=int)] +
+            [f'Table S{x}' for x in sorted(set(re.findall(r'Table S(\d)', md)) -
+                                            set(re.findall(r'\*\*Table S(\d)\.', md)), key=int)])
     if miss:
         fails.append(f'C 交叉引用: 无定义 {miss}')
         print(f'C 交叉引用    FAIL  无定义 {miss}')
     else:
-        tabs = sorted(set(re.findall(r'Table S(\d)', md)))
-        figs = sorted(set(re.findall(r'Fig\. S(\d)', md)) | set(re.findall(r'Fig\. (\d)', md)))
+        tabs = sorted(set(re.findall(r'Table S(\d)', md)), key=int)
+        figs = ([f'{x}' for x in sorted(need_m, key=int)] +
+                [f'S{x}' for x in sorted(need_s, key=int)])
         print(f'C 交叉引用    PASS  表 S{tabs} / 图 {figs}')
 
     # D docx 结构
