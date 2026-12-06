@@ -12,13 +12,16 @@
 # 这份文件把"哪个图吃哪个文件、那个文件由谁生成"写成一张表，并在管线启动时
 # 一次性核对。缺文件时的报错长这样：
 #     [00_inputs] 2 of 12 figure inputs are missing:
-#       results/sens/m2_prolif_alt.txt    <- produced by scripts/历史版本/run_sens_m2.R
-#       results/sens/s2_age_sex.txt       <- produced by scripts/历史版本/run_sens_s2.R
+#       results/sens/m2_prolif_alt.txt    <- produced by scripts/run_sens_m2.R
+#       results/sens/s2_age_sex.txt       <- produced by scripts/run_sens_s2.R
 #     Re-run the producer(s) above, or restore from git:
 #       git log --diff-filter=D --name-only -- results/sens/
 #       git checkout <commit>^ -- results/sens/
 #
 # 维护规则：新增或改名任何图输入，必须同步这张表；否则检查会静默放过。
+# 2026-12-04：run_sens_m2.R / run_sens_s2.R 原在 scripts/历史版本/（该目录被 .gitignore 排除），
+# 造成代码包里 FigS2 的数据在、生成它的脚本不在——图能重画，数据不能重建。
+# 已移回 scripts/ 并同步下面的 producer。
 
 FIGURE_INPUTS <- data.frame(
   path = c(
@@ -45,8 +48,8 @@ FIGURE_INPUTS <- data.frame(
     "scripts/run_ph_check.R",
     "scripts/run_glass_validation.R",
     "scripts/run_leave_one_out_B2.R",
-    "scripts/历史版本/run_sens_m2.R",
-    "scripts/历史版本/run_sens_s2.R",
+    "scripts/run_sens_m2.R",
+    "scripts/run_sens_s2.R",
     "scripts/run_sc_dilution_tests.py"
   ),
   used_by = c(

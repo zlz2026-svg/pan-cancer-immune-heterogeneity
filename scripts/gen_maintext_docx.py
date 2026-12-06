@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""正文 V16 md → Word 投稿稿（忠实转换，学术论文格式，npj 初投版）
+"""正文 V18 md → Word 投稿稿（忠实转换，学术论文格式，npj 初投版）
 - 去版本注释块、分隔线
 - # → Title; ## → Heading1; ### → Heading2
 - markdown 表格 → Word 表格
@@ -86,7 +86,12 @@ def add_runs(p, text):
                             p.add_run(ip)
 
 def add_md_table(rows):
-    """rows: list of list of str"""
+    """rows: list of list of str
+
+    单元格内的 **text** 转成真正的加粗（去掉星号），表头整行加粗。
+    2026-12-04 修复：原实现直接 cell.text = txt，导致 Table S3/S5 里的
+    **0.009** 之类原样落入 Word，显示为字面星号。
+    """
     n_cols = max(len(r) for r in rows)
     tbl = d.add_table(rows=len(rows), cols=n_cols)
     tbl.style = 'Table Grid'
@@ -94,15 +99,15 @@ def add_md_table(rows):
         for j in range(n_cols):
             cell = tbl.rows[i].cells[j]
             txt = row[j].strip() if j < len(row) else ''
-            cell.text = txt
-            for para in cell.paragraphs:
-                for run in para.runs:
-                    run.font.size = Pt(9)
-                    run.font.name = 'Times New Roman'
-            if i == 0:
-                for para in cell.paragraphs:
-                    for run in para.runs:
-                        run.bold = True
+            para = cell.paragraphs[0]
+            # 按 ** 切分：奇数段落为加粗区段
+            for k, seg in enumerate(txt.split('**')):
+                if not seg:
+                    continue
+                run = para.add_run(seg)
+                run.font.size = Pt(9)
+                run.font.name = 'Times New Roman'
+                run.bold = (i == 0) or (k % 2 == 1)
     return tbl
 
 # 逐行解析

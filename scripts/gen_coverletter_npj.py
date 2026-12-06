@@ -27,7 +27,7 @@ def para(text, bold=False, align=None, space_after=6):
     p.paragraph_format.space_after = Pt(space_after)
     return p
 
-para('November 28, 2026', space_after=12)
+para('December 4, 2026', space_after=12)
 para('The Editors')
 para('npj Precision Oncology')
 para('Nature Portfolio', space_after=12)
@@ -42,7 +42,7 @@ para('What is new.', bold=True, space_after=2)
 para('Prior pan-cancer studies have documented that immune signatures are heterogeneous across cancers but stopped short of quantifying why. We show that tumor proliferation is the strongest candidate driver of this heterogeneity (27.6\u201337.5% of between-cancer variance for the CD8 T-cell, CAF and IFN-\u03b3 signatures; permutation p < 0.05), consistent with a stoichiometric dilution of immune cells by proliferating malignant cells \u2014 a mechanism we further validate at single-cell resolution in a 481,738-cell pan-cancer atlas (malignant-cell fraction inversely correlated with immune-cell fraction, Spearman r = \u22120.885). Effect directions were reproduced in two independent cohorts (GLASS glioma; ICGC OV-AU ovarian cancer). The practical implication is that immune signatures should be corrected for proliferation and non-tumoral content before cross-cancer comparison or clinical deployment.')
 
 para('Declarations.', bold=True, space_after=2)
-para('This manuscript is original, has not been published previously, and is not under consideration elsewhere. All authors have read and approved the submission and declare no competing interests. The meta-analysis here is a statistical method (individual-data meta-analysis and meta-regression of a single public dataset, TCGA), not a systematic review of the literature; accordingly, a completed PRISMA-IPD checklist accompanies this submission, with items inapplicable to a single-dataset secondary analysis marked N/A. The manuscript contains 4 main figures, 3 supplementary figures, 2 main tables, 3 supplementary tables and 14 references. All analyses used only publicly available data (TCGA, GLASS, ICGC OV-AU and a pan-cancer single-cell atlas); code is archived on Zenodo (https://doi.org/10.5281/zenodo.24549465).')
+para('This manuscript is original, has not been published previously, and is not under consideration elsewhere. All authors have read and approved the submission and declare no competing interests. The meta-analysis here is a statistical method (individual-data meta-analysis and meta-regression of a single public dataset, TCGA), not a systematic review of the literature; accordingly, a completed PRISMA-IPD checklist accompanies this submission, with items inapplicable to a single-dataset secondary analysis marked N/A. The manuscript contains 4 main figures, 3 supplementary figures, 2 main tables, 5 supplementary tables and 14 references. All analyses used only publicly available data (TCGA, GLASS, ICGC OV-AU and a pan-cancer single-cell atlas); code is archived on Zenodo at https://doi.org/10.5281/zenodo.24381088 (an all-versions DOI; the release used here is v1.4).')
 
 para('Institutional standing.', bold=True, space_after=2)
 para('The corresponding author\u2019s institution, Zhejiang Provincial People\u2019s Hospital, is a large tertiary hospital in China with a strong program in head-and-neck and thyroid cancer, and operates the Zhejiang Provincial Clinical Research Center for Malignant Tumors.')
@@ -56,8 +56,7 @@ para('Li-zhuo Zhang, MD, PhD (Corresponding author)', space_after=2)
 para('Department of Head and Neck Surgery, Zhejiang Provincial People\u2019s Hospital, Hangzhou, China', space_after=2)
 para('E-mail: zlz2020@foxmail.com; ORCID: 0000-0002-4460-1743', space_after=12)
 
-para('on behalf of the authorship team:', space_after=2)
-para('[authorship team \u2014 to be completed]')
+para('on behalf of all co-authors.', space_after=12)
 
 d.save(FP)
 print('已保存:', FP)
@@ -68,4 +67,4 @@ full = '\n'.join(p.text for p in d2.paragraphs)
 print('段落数:', len(d2.paragraphs))
 print('含 PRISMA-IPD:', 'PRISMA-IPD' in full)
 print('含 4 main figures:', '4 main figures' in full)
-print('含 Zenodo DOI:', 'zenodo.24549465' in full)
+print('含 Zenodo DOI:', 'zenodo.24381088' in full)

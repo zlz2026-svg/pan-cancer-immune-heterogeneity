@@ -45,3 +45,7 @@ scripts/历史版本/
 
 # 内部进度卡（含作者/基金号等内部信息）
 _进度.md
+
+# Python 字节码缓存（py_compile 生成，勿入库）
+__pycache__/
+*.pyc

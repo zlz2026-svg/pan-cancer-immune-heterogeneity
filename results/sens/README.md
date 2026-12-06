@@ -4,10 +4,10 @@
 
 | 文件 | 谁用 | 谁生成 |
 |---|---|---|
-| `m2_prolif_alt.txt` | `scripts/figs/figS2.R` 面板 a（主增殖度量 vs 替代基因集） | `scripts/历史版本/run_sens_m2.R` |
-| `s2_age_sex.txt` | `scripts/figs/figS2.R` 面板 b（age+sex vs age+sex+stage） | `scripts/历史版本/run_sens_s2.R` |
-| `prolif_alt.csv` | 替代增殖度量的逐癌种打分 | `scripts/历史版本/run_sens_m2.R` |
-| `s4_germ_sensitivity.txt` | 胚层敏感性（合并 GBM+LGG、去掉 SARC） | `scripts/历史版本/run_sens_s4.R` |
+| `m2_prolif_alt.txt` | `scripts/figs/figS2.R` 面板 a（主增殖度量 vs 替代基因集） | `scripts/run_sens_m2.R` |
+| `s2_age_sex.txt` | `scripts/figs/figS2.R` 面板 b（age+sex vs age+sex+stage） | `scripts/run_sens_s2.R` |
+| `prolif_alt.csv` | 替代增殖度量的逐癌种打分 | `scripts/run_sens_m2.R` |
+| `s4_germ_sensitivity.txt` | **Table S5**（胚层定义敏感性）+ 正文敏感性段的 germ 数字 | `scripts/run_sens_s4.R` |
 | `covariate_combo.csv` | 协变量组合 |
 | `m2_gene_selection_log.txt` | 321 基因如何筛出来的过程记录 |
 | `changelog.md` | 目录变更记录 |
@@ -36,8 +36,9 @@ git log --diff-filter=D --oneline --name-only -- results/sens/
 git checkout <commit>^ -- results/sens/
 
 # 3. 或者重跑生成脚本（需要 TCGA 表达矩阵，约 30 分钟）
-Rscript scripts/历史版本/run_sens_m2.R
-Rscript scripts/历史版本/run_sens_s2.R
+Rscript scripts/run_sens_m2.R
+Rscript scripts/run_sens_s2.R
+Rscript scripts/run_sens_s4.R
 ```
 
 ## 规则

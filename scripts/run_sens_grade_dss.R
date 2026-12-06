@@ -1,6 +1,7 @@
 # Sensitivity analyses S1 (grade adjustment) + S2 (DSS endpoint)
 # Usage: cd to project root; Rscript scripts/run_sens_grade_dss.R
-# Outputs: results/sens_grade_dss/per_cancer_sens.csv, sens_meta_compare.txt
+# Outputs: results/sens_grade_dss/per_cancer_sens.csv
+#          （sens_meta_compare.txt 不要由本脚本产出，见文件末尾第 6 节说明）
 # Four versions: B2_repro (OS, no grade; reproduces main B2), B2_grade (OS + grade),
 #                B2_dss (DSS, no grade), B2_dss_grade (DSS + grade)
 library(survival)
@@ -126,36 +127,11 @@ write.csv(res_all, "results/sens_grade_dss/per_cancer_sens.csv", row.names = FAL
 cat("  total rows:", nrow(res_all), "\n")
 
 # ============ 6. Meta-regression comparison ============
-mods <- read.csv("results/specB/moderators_abs.csv")
-tmb <- read.csv("results/cancer_tmb.csv")
-res <- merge(res_all, mods, by = "cancer", all.x = TRUE)
-res <- merge(res, tmb, by = "cancer", all.x = TRUE)
-
-endoderm <- c("LIHC","COAD","READ","STAD","ESCA","PAAD","CHOL","LUAD","LUSC","THCA","CESC","BLCA","PRAD","THYM")
-mesoderm <- c("KIRC","KIRP","KICH","OV","UCS","SARC","MESO","LAML","DLBC","TGCT","ACC","UCEC")
-ectoderm <- c("GBM","LGG","SKCM","HNSC","PCPG","UVM","BRCA")
-germ <- function(a) ifelse(a %in% endoderm, "endoderm", ifelse(a %in% ectoderm, "ectoderm", "mesoderm"))
-res$germ <- factor(germ(res$cancer), levels = c("endoderm","mesoderm","ectoderm"))
-
-cat("[4/4] Meta-regression comparison...\n")
-out <- c()
-versions <- c("B2_repro","B2_grade","B2_dss","B2_dss_grade")
-for (ver in versions) {
-  dv <- res[res$version == ver & is.finite(res$beta) & res$se > 0, ]
-  out <- c(out, sprintf("===== version %s (k=%d cancer types) =====", ver, length(unique(dv$cancer))))
-  for (nm in sig_names) {
-    d <- dv[dv$signature == nm, ]
-    if (nrow(d) < 8) next
-    pfit <- tryCatch(rma(yi = beta, sei = se, mods = ~ prolif_abs,   data = d, method = "REML", test = "knha"), error = function(e) NULL)
-    efit <- tryCatch(rma(yi = beta, sei = se, mods = ~ estimate_abs, data = d, method = "REML", test = "knha"), error = function(e) NULL)
-    pR2 <- if (is.null(pfit)) NA else pfit$R2
-    pP  <- if (is.null(pfit)) NA else pfit$pval[2]
-    eR2 <- if (is.null(efit)) NA else efit$R2
-    eP  <- if (is.null(efit)) NA else efit$pval[2]
-    out <- c(out, sprintf("  %-10s prolif R2=%5.1f%% p=%.4f | estimate R2=%5.1f%% p=%.4f",
-        nm, pR2 * 100, pP, eR2 * 100, eP))
-  }
-}
-writeLines(out, "results/sens_grade_dss/sens_meta_compare.txt")
-cat(out, sep = "\n")
+# 本段已于 2026-12-04 移除，不要再加回来。两个缺陷：
+#   (1) 量纲错：metafor 的 fit$R2 本身已是百分数（实测 CD8 返回 37.4779），
+#       此处再乘 100 会输出 3747.8%；
+#   (2) 覆盖：与 run_sens_meta_compare.R 写同一路径，但只汇总 prolif/estimate
+#       两个 moderator，而正式版本含全部四个。
+# 汇总统一由 scripts/run_sens_meta_compare.R 产出（读本脚本的 per_cancer_sens.csv）。
+cat("[4/4] meta-regression comparison -> run_sens_meta_compare.R\n")
 cat("\nDONE\n")

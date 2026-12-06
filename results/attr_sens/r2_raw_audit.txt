@@ -1,0 +1,19 @@
+=== S1 R² 截断审计 ===
+生成时间：2026-12-04 09:03:18
+模型数 k = 28（7 签名 x 4 moderator）
+R² 定义：(tau2_null - tau2_model) / tau2_null x 100
+
+报告 R2 = 0 但真实值为负的格子：
+  TLS        estimate_abs  raw_R2 =    -7.12%
+  TLS        germ          raw_R2 =   -18.58%
+  TLS        median_TMB    raw_R2 =    -7.01%
+  CAF        estimate_abs  raw_R2 =    -4.34%
+  CAF        germ          raw_R2 =    -6.01%
+  CAF        median_TMB    raw_R2 =    -4.99%
+  TAN        median_TMB    raw_R2 =    -7.04%
+  cDC2       prolif_abs    raw_R2 =    -4.02%
+  cDC2       median_TMB    raw_R2 =    -6.47%
+  Prolifer   germ          raw_R2 =    -2.26%
+
+负值区间：[-18.58%, -2.26%]
+三列合计：null τ² 最大 0.084340 / 最小 0.014173

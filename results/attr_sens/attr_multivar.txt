@@ -1,0 +1,41 @@
+=== S3 多方法排序一致性 ===
+生成时间：2026-12-04 09:56:10
+bagging B = 500，seed = 20261204
+
+【主口径：成对模型 R²（3 参数）】
+signature      prolif+est     prolif+TMB    prolif+germ
+CD8_cyto            34.81          31.00          46.57
+TLS                 13.90          17.69          12.65
+CAF                 21.76          20.44          22.88
+TAN                 37.52          -1.34          45.26
+cDC2                 8.81          -8.42          15.94
+IFNg_path           33.96          30.94          59.06
+Prolifer            70.52          71.49          67.72
+
+【联合模型排序（仅排序，R² 不与单变量比）】
+signature   jointR2  top1 univ        top1 joint       top1 bag          τ_J  τ_B
+CD8_cyto      35.79  prolif_abs       prolif_abs       prolif_abs        0.00  1.00
+TLS           -3.66  prolif_abs       prolif_abs       median_TMB        1.00  0.00
+CAF            7.72  prolif_abs       prolif_abs       estimate_abs      0.33  0.33
+TAN           70.16  estimate_abs     germ             estimate_abs      0.67  0.67
+cDC2          20.75  estimate_abs     germ             germ              0.67  0.67
+IFNg_path     51.66  prolif_abs       prolif_abs       prolif_abs        0.67  1.00
+Prolifer      60.71  prolif_abs       prolif_abs       prolif_abs        1.00  0.00
+
+⚠ germ 为 3 水平因子（2 df），其余 moderator 为 1 df；
+  joint_dR2 与 bag_mean_dR2 存在自由度偏差，germ 的 ΔR² 被结构性高估，
+  不可直接与其他 moderator 比大小，top1 一致率仅作粗粒度参考。
+  判断主依据为成对模型（prolif+各 moderator，3 参数）与单变量 R²。
+
+top1 与单变量一致：联合 5/7，bagging 4/7
+
+【bagging 重抽样去向（B=500，须相加等于 500）】
+signature   n_ok n_skip n_drop   of which τ²=0 n_partial
+CD8_cyto     494      2      4          4        0
+TLS          500      0      0          0        0
+CAF          493      2      5          5        0
+TAN          471      3     26         26        0
+cDC2         499      1      0          0        0
+IFNg_path    499      1      0          0        0
+Prolifer     499      1      0          0        0
+n_partial = 全模型成功但部分 moderator 删除后失败（该 cell 为 NA，colMeans 按可用样本平均）
