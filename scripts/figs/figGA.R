@@ -1,117 +1,111 @@
 # figGA.R -- Graphical Abstract (183 x 120 mm, 3:2)
 #
-# Three-column narrative plus a bottom band, per figures/briefs/01_GraphicalAbstract.md:
-#   Column 1 "Data"        -- 31 germ-layer squares (14 / 10 / 7 in three runs)
-#   Column 2 "Heterogeneity" -- a two-tone bar with a direction reversal
-#   Column 3 "Attribution"  -- five result cards
-#   Bottom band             -- the one-line conclusion
+# Three-column narrative plus a closing line, per figures/briefs/01_GraphicalAbstract.md:
+#   Column 1 "Data"          -- 31 germ-layer squares (14 / 10 / 7 in three runs)
+#   Column 2 "Heterogeneity" -- a diverging axis: the same signature points both ways
+#   Column 3 "Attribution"   -- five attributed shares
+#   Closing line             -- the one-sentence consequence
 #
-# Coordinates are mm-canvas (y = 0 at the bottom), so the brief's top-down y
-# values are flipped: the bottom band sits at the foot of the canvas.
+# v3 (2026-12-06).  v2 failed on composition, not on content: the 31-square block and
+# the two-tone bar both sat low on the canvas, leaving the top 60 mm empty, while five
+# filled cards at 13 mm each made the right-hand column carry roughly three times the
+# visual weight of the other two.  A two-tone bar with an arrowhead at each end was
+# also read as a progress bar rather than as a reversal.  v3 keeps the three columns,
+# the palette, every number and the closing sentence; it rebuilds the middle column as
+# an explicitly diverging axis and the right column as ruled metric rows, and it
+# aligns all three columns on one top and one bottom edge.
+#
+# Coordinates are mm-canvas (y = 0 at the bottom).
 source("scripts/figs/00_tokens.R")
 source("scripts/figs/00_legend.R")
+source("scripts/figs/00_schematic.R")
 
 W <- 183; H <- 120
+Y_TOP <- 110; Y_BOT <- 34        # common vertical extent of the three columns
 
-# ---- Column 1: 31 squares (upper left) -----------------------------------
-# Grid block is 21 mm wide (6 x 2.5 mm + 5 x 1.2 mm) and centred in the 6-58 mm
-# column; the grid plus its three caption lines is then centred vertically.
-sq <- 2.5; gap <- 1.2
-grid_w <- 6 * sq + 5 * gap
-grid_x0 <- 6 + (52 - grid_w) / 2
-grid_y0 <- 85
+# ---- Column 1: 31 squares -------------------------------------------------
+# 6 rows x 6 columns with the last row short: 14 endoderm, 10 mesoderm, 7 ectoderm,
+# filled in three runs so the colour blocks read left-to-right, top-to-bottom.
+sq <- 6.6; gap <- 3.3; pitch <- sq + gap
+grid_w <- 6 * sq + 5 * gap                 # 56.1 mm -- the block is act 1, so it is sized as the anchor
+grid_x0 <- 8 + (60 - grid_w) / 2           # centred in the 8-68 column
+grid_top <- Y_TOP
+
 n_endo <- 14; n_meso <- 10; n_ecto <- 7
 types <- c(rep("endoderm", n_endo), rep("mesoderm", n_meso), rep("ectoderm", n_ecto))
 sq_df <- do.call(rbind, lapply(seq_along(types), function(i) {
   r <- (i - 1) %/% 6L
   c <- (i - 1) %% 6L
-  mm_rect(grid_x0 + c * (sq + gap), grid_y0 - r * (sq + gap) - sq,
-          grid_x0 + c * (sq + gap) + sq, grid_y0 - r * (sq + gap))
+  mm_rect(grid_x0 + c * pitch, grid_top - r * pitch - sq,
+          grid_x0 + c * pitch + sq, grid_top - r * pitch)
 }))
-sq_df$fill <- GERM_COL[types]
+sq_df$fill <- unname(GERM_COL[types])
+grid_bottom <- grid_top - 6 * pitch + gap
 
-c1_base <- grid_y0 - 5 * (sq + gap)
 c1_stats <- data.frame(
   x = grid_x0 + grid_w / 2,
-  y = c1_base - c(5, 9, 13),
+  y = grid_bottom - c(6.9, 13.9, 20.9),
   label = c("31 cancer types", "8,924 tumors", "7 signatures"),
-  size = FS$axis_title, stringsAsFactors = FALSE
+  stringsAsFactors = FALSE
 )
 
-# ---- Column 2: two-tone bar (middle) -------------------------------------
-# 60 mm long, centred horizontally in the 63-127 mm column and vertically in the
-# body area (y 24-112 mm) so the three columns sit on one optical line.
-bar_len <- 60; bar_cx <- 95
-bar_x0 <- bar_cx - bar_len / 2; bar_x1 <- bar_cx + bar_len / 2
-bar_y0 <- 65.5; bar_y1 <- 70.5
-bar_mid <- bar_x0 + (bar_x1 - bar_x0) / 2
-bar <- data.frame(
-  xmin = c(bar_x0, bar_mid + 0.5), xmax = c(bar_mid - 0.5, bar_x1),
-  ymin = bar_y0, ymax = bar_y1,
-  fill = c(PAL$prot, PAL$risk), stringsAsFactors = FALSE
-)
-arrow_cy <- (bar_y0 + bar_y1) / 2
-arrow_l <- data.frame(x = c(bar_x0, bar_x0 - 2.2, bar_x0),
-                      y = c(arrow_cy + 1.6, arrow_cy, arrow_cy - 1.6))
-arrow_r <- data.frame(x = c(bar_x1, bar_x1 + 2.2, bar_x1),
-                      y = c(arrow_cy + 1.6, arrow_cy, arrow_cy - 1.6))
-c2_lab <- data.frame(
-  x = bar_cx,
-  y = c(bar_y1 + 7.0, bar_y0 - 6.5),
-  label = c("I\u00b2 = 51\u201386%", "Direction reversal"),
-  size = c(FS$axis_title, FS$label), stringsAsFactors = FALSE
-)
+# ---- Column 2: the reversal motif -----------------------------------------
+# A diverging axis, not a two-tone bar.  The bar read as "we got 50 % of the way";
+# the axis reads as "the same signature lands on both sides of 1", which is the claim.
+ax_cx <- 101; ax_y <- 70; ax_half <- 24
+ax_l <- ax_cx - ax_half; ax_r <- ax_cx + ax_half
 
-# ---- Column 3: five result cards (upper right) ---------------------------
+head_l <- data.frame(x = c(ax_l - 2.6, ax_l + 0.2, ax_l + 0.2),
+                     y = c(ax_y, ax_y + 1.5, ax_y - 1.5), id = 1)
+head_r <- data.frame(x = c(ax_r + 2.6, ax_r - 0.2, ax_r - 0.2),
+                     y = c(ax_y, ax_y + 1.5, ax_y - 1.5), id = 2)
+
+# ---- Column 3: five attributed shares -------------------------------------
 cards <- data.frame(
   name = c("Proliferation", "Stromal\u2013immune content", "Germ layer",
            "Tumor mutational burden", "GLASS validation"),
-  value = c("27.6\u201337.5%", "36.5%", "glioma-specific", "4.2% maximum", "7/7 consistent"),
+  value = c("27.6\u201337.5%", "36.5%", "glioma-specific",
+            "4.2% maximum", "7/7 consistent"),
   stringsAsFactors = FALSE
 )
-card_x0 <- 132; card_x1 <- 177; card_h <- 13; card_gap <- 2
-# 5 x 13 + 4 x 2 = 73 mm tall: start at 104.5 so the stack ends at 31.5, centred
-# on the same optical line as the other two columns.
-card_y0 <- 104.5 - (seq_len(nrow(cards)) - 1) * (card_h + card_gap)
-card_df <- do.call(rbind, lapply(seq_len(nrow(cards)), function(i) {
-  mm_roundrect(card_x0, card_y0[i] - card_h, card_x1, card_y0[i], r = 1.5, id = i)
-}))
-card_text <- do.call(rbind, lapply(seq_len(nrow(cards)), function(i) {
-  rbind(
-    data.frame(x = card_x0 + 2.5, y = card_y0[i] - 3.4, label = cards$name[i],
-               colour = PAL$ink2, size = FS$node, stringsAsFactors = FALSE),
-    data.frame(x = card_x0 + 2.5, y = card_y0[i] - 8.0, label = cards$value[i],
-               colour = PAL$ink, size = FS$axis_title, stringsAsFactors = FALSE)
-  )
-}))
+cx0 <- 132; cx1 <- 178
+row_top <- Y_TOP - (seq_len(nrow(cards)) - 1) * 15.2
 
-# ---- bottom band ----------------------------------------------------------
-band <- mm_rect(5, 6, 178, 20)
-band_lab <- data.frame(x = (5 + 178) / 2, y = 13,
+# ---- closing line ---------------------------------------------------------
+band <- mm_rect(8, 8, 178, 20)
+band_lab <- data.frame(x = (8 + 178) / 2, y = 14,
                        label = "Immune signatures may need adjustment for proliferation and non-tumoral content",
-                       size = FS$axis_title, stringsAsFactors = FALSE)
+                       stringsAsFactors = FALSE)
 
 # ---- assemble -------------------------------------------------------------
-p <- mm_canvas(W, H) +
-  geom_rect(data = sq_df, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
-            fill = sq_df$fill) +
-  geom_text(data = c1_stats, aes(x = x, y = y, label = label),
-            size = fsp(c1_stats$size), colour = PAL$ink) +
-  geom_rect(data = bar, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
-            fill = bar$fill) +
-  geom_polygon(data = arrow_l, aes(x = x, y = y), fill = PAL$ink) +
-  geom_polygon(data = arrow_r, aes(x = x, y = y), fill = PAL$ink) +
-  geom_text(data = c2_lab, aes(x = x, y = y, label = label),
-            size = fsp(c2_lab$size), colour = PAL$ink) +
-  geom_polygon(data = card_df, aes(x = x, y = y, group = id),
-               fill = PAL$pale) +
-  geom_text(data = card_text, aes(x = x, y = y, label = label, colour = colour),
-            size = fsp(card_text$size), hjust = 0) +
-  scale_colour_identity() +
-  geom_rect(data = band, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
-            fill = PAL$pale) +
-  geom_text(data = band_lab, aes(x = x, y = y, label = label),
-            size = fsp(band_lab$size), colour = PAL$ink)
+# Build the five dividers before the layer call: a pipe inside do.call()'s argument
+# list binds the lapply() result to the lambda instead of to the rbind().
+row_lines <- do.call(rbind, lapply(seq_len(nrow(cards)), function(i)
+  mm_rect(cx0, row_top[i] - 15.2, cx1, row_top[i] - 15.2)))
+
+p <- add_layers(
+  mm_canvas(W, H) +
+    geom_rect(data = sq_df, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
+              fill = sq_df$fill, colour = NA) +
+    rule_layer(ax_l, ax_y, ax_r, ax_y, colour = PAL$ink2, lw_pt = 0.6) +
+    geom_polygon(data = head_l, aes(x = x, y = y, group = id),
+                 fill = PAL$prot, colour = NA) +
+    geom_polygon(data = head_r, aes(x = x, y = y, group = id),
+                 fill = PAL$risk, colour = NA) +
+    geom_rect(data = band, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
+              fill = PAL$tint, colour = NA) +
+    rule_layer(row_lines$xmin, row_lines$ymin, row_lines$xmax, row_lines$ymin,
+               colour = PAL$rule, lw_pt = 0.3),
+  text_layers(rbind(
+    TXT(c1_stats$x, c1_stats$y, c1_stats$label, size = FS$label, colour = PAL$ink),
+    TXT(ax_cx, 86, "Direction reversal", size = FS$stage, colour = PAL$ink, face = "bold"),
+    TXT(ax_cx, 83, "I\u00b2 = 51\u201386%", size = FS$body, colour = PAL$ink2),
+    TXT(ax_l + 2.2, ax_y - 6.0, "protective", size = FS$body, colour = PAL$ink2, hjust = 0),
+    TXT(ax_r - 2.2, ax_y - 6.0, "risk", size = FS$body, colour = PAL$ink2, hjust = 1),
+    TXT(cx0, row_top - 5.2, cards$name, size = FS$body, colour = PAL$ink2, hjust = 0),
+    TXT(cx0, row_top - 11.0, cards$value, size = FS$axis_title, colour = PAL$ink, hjust = 0),
+    TXT(band_lab$x, band_lab$y, band_lab$label, size = FS$axis_title, colour = PAL$ink)
+  )))
 
 save_fig(p, "Fig_GA", W, H)
-cat("Fig_GA saved.\n")
+cat("Fig_GA saved:", nrow(sq_df), "squares (", n_endo, "/", n_meso, "/", n_ecto, ")\n")

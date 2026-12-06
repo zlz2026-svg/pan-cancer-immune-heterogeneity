@@ -15,6 +15,7 @@
 source("scripts/figs/00_tokens.R")
 source("scripts/figs/00_legend.R")
 source("scripts/figs/00_cells.R")
+source("scripts/figs/00_schematic.R")
 
 W <- 183; H <- 95
 CELL_D <- 5.2
@@ -56,12 +57,14 @@ leg_cells <- rbind(cell_glyph(10.0, Y_LEG, CELL_D, "mal", id = 1, seed = 31),
                    cell_glyph(52.0, Y_LEG, CELL_D, "imm", id = 2, seed = 32))
 
 p <- mm_canvas(W, H) +
-  # the field outline delimits the sampled area; without it the cells read as a
-  # free-floating scatter rather than as two comparable fields
-  geom_rect(data = fields, aes(xmin = x0, xmax = x1, ymin = y0, ymax = y1),
-            fill = NA, colour = PAL$ns, linewidth = lw(0.35)) +
+  # v3: a tinted field, not a 0.35 pt outlined box.  The stroke was the only grey
+  # hairline on the page and read as a chart border; a soft field still delimits the
+  # sampled area and still makes the two fields comparable, without the boxy look.
+  card_layer(do.call(rbind, lapply(seq_len(nrow(fields)), function(i)
+    mm_card(fields$x0[i], fields$y0[i], fields$x1[i], fields$y1[i], id = i)))) +
   geom_polygon(data = poly, aes(x = x, y = y, group = group, fill = part), colour = NA) +
   scale_fill_manual(values = CELL_FILL, guide = "none") +
+  membrane_outline(poly) +
   geom_rect(data = bars, aes(xmin = x0, xmax = x1, ymin = Y_BAR, ymax = Y_BAR + BAR_H),
             fill = PAL$pale, colour = NA) +
   geom_rect(data = bars, aes(xmin = x0, xmax = x0 + (x1 - x0) * fillfrac,

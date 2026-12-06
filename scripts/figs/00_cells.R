@@ -13,9 +13,15 @@
 # assert_field() re-checks it from the rendered polygons.
 
 CELL_STYLE <- list(
-  mal = c(membrane = "#CC79A7", nucleus = "#7B3E60", granule = "#AB6089"),
-  imm = c(membrane = "#009E73", nucleus = "#005741", granule = "#00795A")
+  mal = c(membrane = "#CC79A7", nucleus = "#8E4A6C", granule = "#AB6089",
+          edge = "#9E5578"),
+  imm = c(membrane = "#009E73", nucleus = "#006B52", granule = "#00795A",
+          edge = "#00735C")
 )
+# v3 (2026-12-06): nucleus lightened one step and an explicit edge tone added.
+# At 5.2 mm the old near-black nucleus covered most of the cell and the glyph read
+# as a ring with a hole; the edge stroke is also what makes the membrane ripple
+# visible at all -- a 4.5 % ripple is 0.12 mm, which shows only as a contour line.
 # fill keys handed to scale_fill_manual(); six values, two cell types x three parts
 CELL_FILL <- local({
   v <- character(0)
@@ -37,24 +43,30 @@ cell_glyph <- function(cx, cy, d, type = c("mal", "imm"), id = 1L, seed = 1L) {
 
   # membrane: radial ripple, then rescaled so max(r) == d/2 exactly
   # a single high-amplitude sinusoid turned the malignant outline into a cog;
-  # two low-amplitude harmonics at different frequencies read as an irregular cell
+  # two low-amplitude harmonics at different frequencies read as an irregular cell.
+  # v3 (2026-12-06): amplitude raised from 3.0/1.6 % to 4.5/2.2 %.  At the 5.2 mm
+  # print size the old ripple was 0.08 mm -- one pixel at 600 dpi, i.e. invisible,
+  # so every cell read as a flat disc with a hole in it.
   if (type == "mal") {
-    r <- 1 + 0.030 * sin(3 * th + runif(1, 0, 2 * pi)) +
-             0.016 * sin(7 * th + runif(1, 0, 2 * pi))
+    r <- 1 + 0.045 * sin(3 * th + runif(1, 0, 2 * pi)) +
+             0.022 * sin(7 * th + runif(1, 0, 2 * pi))
   } else {
-    r <- 1 + 0.009 * sin(3 * th + runif(1, 0, 2 * pi))
+    r <- 1 + 0.014 * sin(3 * th + runif(1, 0, 2 * pi))
   }
   r <- r / max(r) * (d / 2)
   mem <- data.frame(x = cx + r * cos(th), y = cy + r * sin(th), sub = "membrane")
 
-  # nucleus: eccentric oval for malignant, small central round for immune
+  # nucleus: eccentric oval for malignant, small central round for immune.
+  # v3: shrunk (0.28/0.21 d -> 0.24/0.18 d) and pushed further off centre.  At the
+  # old size the dark nucleus filled most of the cell and the glyph read as a ring
+  # rather than as a cell; the offset is what carries "malignant" at print size.
   if (type == "mal") {
-    a <- 0.28 * d; b <- 0.21 * d
-    ox <- 0.10 * d * sample(c(-1, 1), 1)
-    oy <- 0.07 * d * sample(c(-1, 1), 1)
+    a <- 0.24 * d; b <- 0.18 * d
+    ox <- 0.13 * d * sample(c(-1, 1), 1)
+    oy <- 0.09 * d * sample(c(-1, 1), 1)
     rot <- runif(1, 0, pi)
   } else {
-    a <- 0.17 * d; b <- 0.15 * d
+    a <- 0.15 * d; b <- 0.13 * d
     ox <- 0; oy <- 0; rot <- 0
   }
   nt <- seq(0, 2 * pi, length.out = 48)
@@ -141,4 +153,20 @@ assert_diameter <- function(polys, d, tol = 0.01) {
          " mm, expected ", d / 2, call. = FALSE)
   }
   invisible(max(rad))
+}
+
+# ---- membrane contour ----------------------------------------------------
+# Drawn on top of the fill.  Two layers rather than a mapped colour, so the edge
+# tone stays a property of the cell type and cannot drift with the data frame.
+membrane_outline <- function(polys, lw_pt = 0.3) {
+  list(
+    geom_polygon(data = polys[polys$part == "mal_membrane", ],
+                 aes(x = x, y = y, group = group),
+                 fill = NA, colour = CELL_STYLE$mal[["edge"]],
+                 linewidth = lw_pt / 2.845276),
+    geom_polygon(data = polys[polys$part == "imm_membrane", ],
+                 aes(x = x, y = y, group = group),
+                 fill = NA, colour = CELL_STYLE$imm[["edge"]],
+                 linewidth = lw_pt / 2.845276)
+  )
 }

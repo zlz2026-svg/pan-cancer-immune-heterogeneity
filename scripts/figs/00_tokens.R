@@ -23,7 +23,12 @@ PAL <- list(
   ns     = "#D9D9D9",
   band   = "#F0F0F0",
   pale   = "#F2F2F2",   # neutral box fill (was hard-coded in fig1.R)
-  ring_ns = "#BDBDBD"   # non-significant ring; L* = 78 vs ink L* = 10 -> greyscale safe
+  ring_ns = "#BDBDBD",  # non-significant ring; L* = 78 vs ink L* = 10 -> greyscale safe
+  # --- v3 (2026-12-06) schematic layer.  Additive: nothing above changes, so the
+  # five data figures that already pass QA do not move.
+  tint   = "#F6F8FA",   # card fill: 1.4 L* below pale, reads as a surface not a block
+  rule   = "#DCDCDC",   # hairline separators and connectors
+  rule2  = "#C4C4C4"    # slightly darker rule, for keys that must survive print
 )
 
 # Binned hazard-ratio palette: six steps from protective to risk.
@@ -71,6 +76,17 @@ FS <- list(
 FS$legend <- FS$label
 FS$legend_ttl <- FS$label
 FS$ann <- FS$stat
+
+# Schematic-layer aliases (v3).  Named by *role*, not by size, so the hand-drawn
+# panels can be retuned without touching the data figures.  Each aliases an
+# existing step: a change to FS propagates instead of forking a second ramp.
+FS$stage   <- FS$axis_title   # 7 pt  bold  stage and branch titles
+FS$body    <- FS$stat         # 5.5 pt       three content lines inside a stage card
+FS$caption <- FS$foot         # 5 pt         conclusion line under a field
+
+# One spacing scale for the schematic layer, in mm.  Cards are laid out on the
+# 4 mm grid the brief specifies; nothing below is smaller than 3.2 mm of padding.
+SPACE <- c(unit = 4.0, pad = 3.2, card_r = 1.6, gutter = 6.5, lead = 4.0)
 
 # ---- line widths (pt) ----------------------------------------------------
 LW <- list(main = 1.0, ci = 0.75, ref = 0.75, edge = 0.5, thin = 0.4)
