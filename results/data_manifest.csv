@@ -11,3 +11,5 @@
 "results/sens/m2_prolif_alt.txt",TRUE,TRUE,"scripts/run_sens_m2.R","figS2.R (panel a) -- NOT a cache"
 "results/sens/s2_age_sex.txt",TRUE,TRUE,"scripts/run_sens_s2.R","figS2.R (panel b) -- NOT a cache"
 "results/sc_dilution/sc_bulk_comparison.csv",TRUE,TRUE,"scripts/run_sc_dilution_tests.py","figS3.R (both panels)"
+"results/prolif_adj/pooled_prolifadj.csv",TRUE,TRUE,"scripts/run_sens_prolifadj.R","figS4.R (panel a)"
+"results/prolif_adj/loo_prolifadj.csv",TRUE,TRUE,"scripts/run_prolifadj_loo.R","figS4.R (panel b)"

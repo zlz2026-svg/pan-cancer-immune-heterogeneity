@@ -27,7 +27,7 @@ STAGES <- list(
   list(name = "Synthesis",
        lines = c("random-effects meta, I\u00b2 51\u201386%",
                  "meta-regression, 4 moderators",
-                 "GLASS replication, n = 79"))
+                 "GLASS replication, n = 43"))
 )
 CARD_W <- 54; CARD_H <- 22
 card_x <- c(3, 64.5, 126)

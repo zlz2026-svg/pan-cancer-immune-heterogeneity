@@ -88,7 +88,7 @@ card_text <- do.call(rbind, lapply(seq_len(nrow(cards)), function(i) {
 # ---- bottom band ----------------------------------------------------------
 band <- mm_rect(5, 6, 178, 20)
 band_lab <- data.frame(x = (5 + 178) / 2, y = 13,
-                       label = "Immune signatures need proliferation adjustment",
+                       label = "Immune signatures may need adjustment for proliferation and non-tumoral content",
                        size = FS$axis_title, stringsAsFactors = FALSE)
 
 # ---- assemble -------------------------------------------------------------
