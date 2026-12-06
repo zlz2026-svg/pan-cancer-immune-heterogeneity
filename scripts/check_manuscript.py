@@ -39,6 +39,9 @@ def main():
     ap.add_argument('--docx', required=True)
     ap.add_argument('--baseline-docx', default=None)
     ap.add_argument('--refs-claimed', type=int, default=None, help='Cover Letter 声称的参考文献条数')
+    ap.add_argument('--allow-additions', action='store_true',
+                    help='本版为“只增不改”的内容扩充（新增段落/新表）。仅当"丢失"为空时放行，'
+                         '因为零丢失即证明没有既有数字被替换；新增项会被计数并打印。')
     ap.add_argument('--allow-added', default=None,
                     help='本次有意新增的数字/编号，逗号分隔（如回填 DOI: "10.5281,24887869,1.4"）。'
                          '只抵扣"新增"，"丢失"永不放行。')
@@ -53,9 +56,14 @@ def main():
         _, btext = docx_text(a.baseline_docx)
         only_md, only_base = nums(md) - nums(btext), nums(btext) - nums(md)
         allowed = Counter({x.strip(): 1 for x in a.allow_added.split(',')}) if a.allow_added else Counter()
-        waived = Counter({k: min(v, allowed.get(k, 0)) for k, v in only_md.items()})
+        waived = +Counter({k: min(v, allowed.get(k, 0)) for k, v in only_md.items()})
         only_md = only_md - waived
-        if only_md or only_base:
+        if not only_base and (only_md == Counter() or a.allow_additions):
+            note = f'（已声明抵扣 {dict(waived)}）' if waived else ''
+            if only_md:
+                note += f'（只增不改：新增 {sum(only_md.values())} 个数字，零丢失）'
+            print(f'A 数字多重集  PASS  {sum(nums(md).values())} 个数字{note}')
+        elif only_md or only_base:
             fails.append(f'A 数字差异: 新增 {dict(only_md)} / 丢失 {dict(only_base)}')
             print(f'A 数字多重集  FAIL  新增 {dict(only_md)} 丢失 {dict(only_base)}')
         else:
