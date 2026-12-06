@@ -18,6 +18,9 @@ H_HEAT <- 60; H_PTS <- 80; H_LEG <- 12          # 60 + 80 + 12 = 152
 
 MOD_LEVELS <- c("Germ layer", "Proliferation", "Stromal\u2013immune", "TMB")
 
+# Shared hazard-ratio tick ladder for panels b-e (see mk_scatter()).
+HR_LADDER <- c(0.6, 0.7, 1, 1.5, 2, 3, 5)
+
 # ---------------- panel a: mm heatmap ------------------------------------
 X_GUT   <- 27                                    # left gutter for moderator names
 X_RIGHT <- W - 5
@@ -92,6 +95,14 @@ mk_scatter <- function(p) {
   stopifnot(nrow(rr) == 1)
   pst <- ifelse(is.na(rr$perm_p), rr$p, rr$perm_p)
 
+  # One tick ladder for all four panels.  scales::breaks_log() picked three ticks
+  # with one decimal on b/c ("2.0", "1.0", "0.7") and four without on d/e
+  # ("5", "3", "1", "0.7"), which read as four different axes in one row.  The
+  # ladder is drawn from the panel's own range, so each panel still shows only
+  # ticks its data support -- no panel is stretched to fit a shared limit.
+  yr <- range(c(dd$HR, ft$lo, ft$hi), na.rm = TRUE)
+  brk <- HR_LADDER[HR_LADDER >= yr[1] * 1.02 & HR_LADDER <= yr[2] * 0.98]
+
   ggplot(dd, aes(x = x, y = HR)) +
     geom_ribbon(data = ft, aes(x = x, ymin = lo, ymax = hi), inherit.aes = FALSE,
                 fill = PAL$ns, alpha = 0.75) +
@@ -100,7 +111,7 @@ mk_scatter <- function(p) {
     geom_hline(yintercept = 1, linetype = "22", linewidth = lw(LW$ref), colour = PAL$ref) +
     geom_point(aes(fill = germ_layer, shape = germ_layer), size = 2.5,
                colour = PAL$ink2, stroke = 0.28) +
-    scale_y_log10(breaks = scales::breaks_log(n = 5),
+    scale_y_log10(breaks = brk,
                   labels = function(b) format(b, trim = TRUE, scientific = FALSE)) +
     scale_fill_manual(values = GERM_COL) +
     scale_shape_manual(values = GERM_SHAPE) +

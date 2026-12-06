@@ -49,8 +49,11 @@ MM_Y <- H_MAT / diff(YLIM)
 dx <- function(mm) mm / MM_X
 dy <- function(mm) mm / MM_Y
 
-X_GERM_LAB <- XLIM[1] + dx(2.2)
-X_GERM_BAR <- c(XLIM[1] + dx(4.0), XLIM[1] + dx(5.5))
+# The germ-layer mark sits next to the row labels it groups, not out at the page
+# edge: at 4.2 mm it was 7 mm of white away from the longest label and read as a
+# decorative stripe rather than as a bracket over a block of rows.
+X_GERM_LAB <- XLIM[1] + dx(4.2)
+X_GERM_BAR <- c(XLIM[1] + dx(6.6), XLIM[1] + dx(7.5))
 X_ROWLAB   <- X_MAT[1] - dx(1.3)
 
 dd <- merge(d, cm2[, c("cancer", "y", "germ_layer")], by = "cancer", sort = FALSE)
@@ -85,7 +88,7 @@ cm2$rowlab <- paste0(cm2$cancer, ifelse(cm2$deaths <= 10, "\u2020", ""))
 # ---------------- pooled strip geometry -----------------------------------
 # This panel has its own y scale (log10 HR), so its mm conversion must use its own
 # height -- using the matrix's dy() here made the diamonds 70 % of the axis span.
-YR <- log10(c(0.80, 1.50)) + c(-0.013, 0.015)
+YR <- log10(c(0.76, 1.50)) + c(-0.013, 0.015)
 MM_Y_STR <- H_STR / diff(YR)
 dy_str <- function(mm) mm / MM_Y_STR
 ystr <- function(hr) log10(hr)
@@ -129,9 +132,9 @@ sc_shape <- function(guide = "none") {
 # ======================= row 1: column group headers ======================
 p_head <- ggplot() +
   annotate("rect", xmin = 0.42, xmax = 4.50, ymin = 0.40, ymax = 1.04,
-           fill = PAL$band, colour = NA) +
+           fill = PAL$tint, colour = NA) +
   annotate("rect", xmin = 5.22, xmax = 8.24, ymin = 0.40, ymax = 1.04,
-           fill = PAL$band, colour = NA) +
+           fill = PAL$tint, colour = NA) +
   annotate("text", x = (0.42 + 4.50) / 2, y = 0.72, label = "Immune signatures",
            size = fsp(FS$label), fontface = "bold", colour = PAL$ink) +
   annotate("text", x = (5.22 + 8.24) / 2, y = 0.72, label = "Stromal / proliferation",
@@ -189,10 +192,10 @@ p_str <- ggplot() +
            hjust = 1, size = fsp(FS$tick), colour = PAL$ink) +
   annotate("text", x = X_GERM_LAB - dx(1.2), y = mean(ystr(c(0.85, 1.20))), label = "Pooled HR",
            angle = 90, size = fsp(FS$foot), colour = PAL$ink2) +
-  annotate("text", x = XP, y = max(YR) - dy_str(0.55),
+  annotate("text", x = XP, y = min(YR) + dy_str(4.3),
            label = sprintf("I\u00b2 = %.1f%%", pooled$I2),
            size = fsp(FS$stat), colour = PAL$ink2) +
-  annotate("text", x = XP, y = min(YR) + dy_str(0.65),
+  annotate("text", x = XP, y = min(YR) + dy_str(1.3),
            label = fmt_hr(pooled$HR, pooled$lo, pooled$hi),
            size = fsp(FS$cell), colour = PAL$ink) +
   coord_cartesian(xlim = XLIM, ylim = YR, expand = FALSE) +
@@ -206,8 +209,11 @@ p_str <- ggplot() +
 # SIZE_MAX / SIZE_LIM / PAL$hr_bins constants the matrix uses, so the key cannot
 # disagree with the encoding the way the old hand-drawn legend did (18 % off).
 LEG_W <- PANEL_W; LEG_H <- 18
-LEG_Y1 <- 12.6; LEG_Y2 <- 4.2
+LEG_Y1 <- 10.9; LEG_Y2 <- 3.2
 BIN_W <- 11.8; BIN_H <- 3.0; BIN_X0 <- 1.5
+# 96 mm lands in the deliberate gap between the immune block (columns 1-4) and the
+# stromal block (5-7); moving it to the right margin put it under the last column's
+# pooled-HR text instead.
 X_PREC <- 96
 
 leg_bins <- data.frame(
@@ -222,8 +228,13 @@ leg_prec$x <- X_PREC + (seq_len(nrow(leg_prec)) - 1) * 9.5
 leg_prec$d <- size_mm(leg_prec$v)
 
 p_leg <- ggplot() +
+  # A hairline closes the figure below the forest strip.  Without it the colour key
+  # sat directly under the pooled-HR numbers and read as a key for the forest, which
+  # it is not: those six steps encode the 217 cell fills in the matrix above.
+  annotate("segment", x = 0, xend = LEG_W, y = 17.0, yend = 17.0,
+           linewidth = lw(LW$edge), colour = PAL$rule) +
   # hazard-ratio bins
-  annotate("text", x = BIN_X0, y = LEG_Y1 + 3.3, label = "Hazard ratio",
+  annotate("text", x = BIN_X0, y = LEG_Y1 + 3.0, label = "Hazard ratio",
            hjust = 0, size = fsp(FS$label), colour = PAL$ink) +
   annotate("rect", xmin = leg_bins$xmin, xmax = leg_bins$xmin + BIN_W - 0.2,
            ymin = LEG_Y1 - BIN_H / 2, ymax = LEG_Y1 + BIN_H / 2,
@@ -231,7 +242,7 @@ p_leg <- ggplot() +
   annotate("text", x = leg_bins$xmin + (BIN_W - 0.2) / 2, y = LEG_Y1 - 3.1,
            label = leg_bins$lab, size = fsp(FS$foot), colour = PAL$ink2) +
   # precision, diameters taken from the same area mapping as scale_size_area
-  annotate("text", x = X_PREC, y = LEG_Y1 + 3.3, label = "Precision (1/SE)",
+  annotate("text", x = X_PREC, y = LEG_Y1 + 3.0, label = "Precision (1/SE)",
            hjust = 0, size = fsp(FS$label), colour = PAL$ink) +
   annotate("point", x = leg_prec$x, y = LEG_Y1, size = leg_prec$d,
            shape = 21, fill = PAL$ns, colour = PAL$ink2, stroke = STROKE[["disc"]]) +
