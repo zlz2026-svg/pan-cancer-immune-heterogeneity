@@ -6,6 +6,10 @@
 library(survival)
 library(metafor)
 
+# 2026-12-25 (A9): 固定种子，使 permutest 的精确 p 可复现。
+# 与主分析 run_permutest.R 同一预置种子（20261128）；只跑一次，结果如实入稿。
+set.seed(20261128)
+
 dir.create("results/sens", showWarnings = FALSE)
 
 # ============ 1. 读表达矩阵 ============

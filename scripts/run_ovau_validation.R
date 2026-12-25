@@ -58,6 +58,9 @@ for (nm in names(signatures)) {
   d <- data.frame(time = map$time, event = map$event, score = sc)
   d <- d[!is.na(d$score) & is.finite(d$score), ]
   if (nrow(d) < 30 || sum(d$event) < 5) next
+  # 2026-12-25 (A1): 最终签名分在队列内标准化为均值 0、SD 1，
+  # 与主分析 B2 的 "per 1 SD" HR 同一尺度（同 GLASS 修订）。
+  d$score <- as.numeric(scale(d$score))
   fit <- tryCatch(coxph(Surv(time, event) ~ score, data = d), error = function(e) NULL)
   if (is.null(fit)) next
   s <- summary(fit)

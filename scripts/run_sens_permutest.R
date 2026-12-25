@@ -2,6 +2,10 @@
 # Mirrors run_permutest.R but for results/sens_grade_dss/per_cancer_sens.csv
 library(metafor)
 
+# 2026-12-25 (A9): 固定种子（与主分析 run_permutest.R 同一预置种子）；
+# 只跑一次，结果如实入稿。
+set.seed(20261128)
+
 res <- read.csv("results/sens_grade_dss/per_cancer_sens.csv")
 mods <- read.csv("results/specB/moderators_abs.csv")
 res <- merge(res, mods, by = "cancer", all.x = TRUE)
@@ -16,7 +20,10 @@ targets <- list(
   c("TLS","prolif_abs","B2_grade"),
   c("TLS","prolif_abs","B2_dss"),
   c("TAN","estimate_abs","B2_grade"),
-  c("TAN","estimate_abs","B2_dss")
+  c("TAN","estimate_abs","B2_dss"),
+  # 2026-12-25 (A9): CAF 的 DSS 值在 Table S3 中已有报告（0.053），
+  # 但旧 target 列表漏了它；补在列表末尾以保持前面各项的随机流不变。
+  c("CAF","prolif_abs","B2_dss")
 )
 
 out <- c()

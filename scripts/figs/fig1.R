@@ -25,8 +25,8 @@ W_B <- 92; W_C <- 87; W_GAP <- 4
 # gutters only -- there is no rail for them to be mistaken for an axis.
 STAGES <- list(
   list(name = "Cohort assembly",
-       lines = c("33 cancer types",
-                 "\u2212 LAML, \u2212 TGCT",
+       lines = c("33 TCGA cancer types",
+                 "\u2212 LAML (no primary tumor), \u2212 TGCT",
                  "31 cohorts, 8,924 tumors")),
   list(name = "Estimation",
        lines = c("7 signatures, z-scored",
@@ -202,7 +202,7 @@ p_leg <- mm_canvas(W, H_LEG) +
            colour = PAL$ink2, label = NOTE_DEATHS) +
   annotate("text", x = 8.0, y = 1.6, hjust = 0, size = fsp(FS$foot),
            colour = PAL$ink2,
-           label = "Panels b and c are schematic; the fields in c are not drawn to scale.")
+           label = "Panel b shows observed cohort counts; panel c is schematic (fields not drawn to scale).")
 
 # ---------------- compose -------------------------------------------------
 TAG_GP <- gpar(fontsize = FS$panel, fontface = "bold", fontfamily = "Arial")

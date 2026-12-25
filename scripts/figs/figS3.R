@@ -47,21 +47,29 @@ stopifnot(abs(p_b - 0.011) < 0.002, p_a < 5e-6)
 
 # ---- helpers -------------------------------------------------------------
 MINUS <- "\u2212"                       # typeset minus, not U+002D
-sup   <- function(x) {                  # 2.4 x 10^-6 with a real superscript
-  e <- floor(log10(x))
-  m <- x / 10^e
-  if (e == -6) sprintf("%.1f \u00d7 10\u207b\u2076", m)
-  else sprintf("%.1e", x)
-}
+# 2026-12-25 (A6.3): the old label used U+207B / U+2076 (superscript minus and
+# six).  Arial (the figure family) contains U+2076 but not U+207B, so the minus
+# rendered as a tofu box.  The small-p line is now one ordinary string with both
+# superscript characters drawn in Segoe UI (which covers them) at the same 5.5 pt
+# size as the rest of the block -- no plotmath superscript, whose 0.7x glyph would
+# fall below the 5 pt floor and overlap the "10".
+SUP_FAMILY <- "Segoe UI"
 stat_block <- function(r, p, y) {
-  lab <- if (p < 1e-4) {
-    sprintf("Spearman r = %s%.3f\np %s %s",
-            if (r < 0) MINUS else "", abs(r), "=", sup(p))
+  l1 <- if (p < 1e-4) {
+    sprintf("Spearman r = %s%.3f", if (r < 0) MINUS else "", abs(r))
   } else {
-    sprintf("Spearman r = %s%.2f\np %s %.3f",
-            if (r < 0) MINUS else "", abs(r), "=", p)
+    sprintf("Spearman r = %s%.2f", if (r < 0) MINUS else "", abs(r))
   }
-  list(x = 0.03, y = y, label = lab)
+  if (p < 1e-4) {
+    e <- floor(log10(p))
+    m <- p / 10^e
+    l2 <- sprintf("p = %.1f \u00d7 10\u207b\u2076", m)
+    fam2 <- SUP_FAMILY
+  } else {
+    l2 <- sprintf("p = %.3f", p)
+    fam2 <- NULL
+  }
+  list(x = 0.03, y = y, l1 = l1, l2 = l2, fam2 = fam2)
 }
 
 fit_line <- function(d, xv, yv) {
@@ -72,13 +80,16 @@ fit_line <- function(d, xv, yv) {
 
 base_panel <- function(d, xv, yv, xlab, ylab, xlim, ylim, r, p, ystat, xbreaks) {
   st <- stat_block(r, p, ystat)
+  dl <- 0.051 * diff(ylim)           # one text line, in data units
   ggplot(d, aes(x = .data[[xv]], y = .data[[yv]])) +
     geom_point(size = 1.5, shape = 21, fill = PAL$ink2, colour = "white",
                stroke = 0.25) +
     geom_line(data = fit_line(d, xv, yv), aes(x = x, y = y),
               colour = PAL$prot, linewidth = lw(LW$ci), inherit.aes = FALSE) +
-    annotate("text", x = st$x, y = st$y, label = st$label, hjust = 0, vjust = 1,
-             size = fsp(FS$stat), colour = PAL$ink, lineheight = 0.95) +
+    annotate("text", x = st$x, y = st$y, label = st$l1, hjust = 0, vjust = 1,
+             size = fsp(FS$stat), colour = PAL$ink) +
+    annotate("text", x = st$x, y = st$y - dl, label = st$l2, hjust = 0, vjust = 1,
+             size = fsp(FS$stat), colour = PAL$ink, family = st$fam2) +
     # explicit breaks: an automatic 1.00 tick just outside xlim is clipped to a
     # lone "0" that looks like a stray glyph inside the panel
     scale_x_continuous(breaks = xbreaks, expand = expansion(mult = 0.04)) +

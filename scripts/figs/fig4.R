@@ -7,14 +7,20 @@
 # c: TCGA glioma vs GLASS as a paired dumbbell.
 #
 # Why panel c is no longer a scatter with a line of identity: the two axes are not
-# commensurate.  TCGA glioma HRs span 1.19-1.46 (0.09 log10 decades), GLASS HRs
-# span 1.19-3.40 (0.46 decades).  A line through (1,1) is still *correct* -- it does
-# mark equal hazard -- but with 5x more decades on y than on x its apparent slope is
+# commensurate.  TCGA glioma HRs span 1.09-1.48 (0.13 log10 decades), GLASS HRs
+# span 1.11-2.48 (0.35 decades).  A line through (1,1) is still *correct* -- it
+# does mark equal hazard -- but with unequal decades on y and x its apparent slope is
 # a property of the axis ranges, not of the data, so the perpendicular distance from
 # the line (the thing a reader actually estimates) is meaningless.  Equalising the
 # limits is not an option either: x would be squeezed into 14 % of the panel.
 # A paired dumbbell states the same two facts -- same direction in 7/7, larger in
 # GLASS -- without claiming a geometry the panel cannot support.
+#
+# 2026-12-25: both HRs are now on the same scale (per 1 SD of the signature score;
+# GLASS and OV-AU scores are standardized within cohort).  The GLASS/TCGA ratio
+# annotation was removed: after standardization the ratios are no longer all > 1
+# (IFN-gamma ~0.94) and mixing a univariable with a multivariable Cox HR makes the
+# ratio uninterpretable as validation strength.
 source("scripts/figs/00_tokens.R")
 source("scripts/figs/01_data.R")
 source("scripts/figs/00_legend.R")
@@ -82,14 +88,14 @@ pB <- ggplot(gb, aes(y = y)) +
                linewidth = lw(LW$ci), colour = PAL$ink) +
   geom_point(aes(x = HR, y = y, fill = sig), shape = 21, size = 2.2,
              colour = PAL$ink2, stroke = 0.30) +
-  geom_text(aes(x = 5.4, y = y, label = lab1), size = fsp(FS$stat),
+  geom_text(aes(x = 4.3, y = y, label = lab1), size = fsp(FS$stat),
             colour = PAL$ink, hjust = 0) +
   scale_fill_manual(values = c(`TRUE` = PAL$risk, `FALSE` = PAL$ns), guide = "none") +
   scale_x_log10(breaks = c(1, 1.5, 2, 3, 5)) +
   scale_y_continuous(limits = c(0.3, 7.7), breaks = gb$y, labels = gb$signature,
                      expand = c(0, 0)) +
   labs(x = NULL, y = NULL) +
-  coord_cartesian(xlim = c(0.95, 11.5)) +
+  coord_cartesian(xlim = c(0.95, 8.0)) +
   theme_npj() +
   theme(axis.line.y = element_blank(), axis.ticks.y = element_blank(),
         axis.text.y = element_text(size = FS$label, colour = PAL$ink, hjust = 1),
@@ -104,8 +110,7 @@ cc <- cc[order(match(cc$signature, SIG_ORDER)), ]
 cc$y <- rev(seq_len(nrow(cc)))
 cse <- (log(cc$upper) - log(cc$lower)) / (2 * 1.96)
 cc$invse <- 1 / cse
-cc$ratio <- cc$HR.glass / cc$HR.tcga
-stopifnot(nrow(cc) == 7, sum(cc$ratio > 1) == 7)
+stopifnot(nrow(cc) == 7)
 
 pC <- ggplot(cc, aes(y = y)) +
   annotate("segment", x = 1, xend = 1, y = 0.4, yend = 7.6,
@@ -116,14 +121,12 @@ pC <- ggplot(cc, aes(y = y)) +
              colour = PAL$ink2, stroke = 0.35) +
   geom_point(aes(x = HR.glass, size = invse), shape = 21, fill = PAL$risk,
              colour = PAL$ink, stroke = 0.30) +
-  geom_text(aes(x = 3.95, y = y, label = sprintf("%.1f\u00d7", ratio)),
-            size = fsp(FS$foot), colour = PAL$ink2, hjust = 0) +
   scale_size_area(max_size = 2.6, limits = c(0, max(cc$invse)), guide = "none") +
   scale_x_log10(breaks = c(1, 1.5, 2, 3)) +
   scale_y_continuous(limits = c(0.3, 7.7), breaks = cc$y, labels = cc$signature,
                      expand = c(0, 0)) +
   labs(x = "Hazard ratio (log scale)", y = NULL) +
-  coord_cartesian(xlim = c(0.95, 5.4)) +
+  coord_cartesian(xlim = c(0.95, 3.4)) +
   theme_npj() +
   theme(axis.line.y = element_blank(), axis.ticks.y = element_blank(),
         axis.text.y = element_text(size = FS$label, colour = PAL$ink, hjust = 1),
@@ -151,7 +154,7 @@ p_leg <- mm_canvas(W, H_LEG) +
   lg(72.9, 6.2, "not significant (b)") +
   lg(114.9, 6.2, "TCGA glioma") +
   lg(114.9, 2.4, "GLASS glioma") +
-  lg(140.0, 2.4, "panels c; * p < 0.05 in GLASS", FS$foot, PAL$ink2)
+  lg(140.0, 2.4, "asterisk in b; p < 0.05 in GLASS", FS$foot, PAL$ink2)
 
 # ---------------- compose -------------------------------------------------
 TAG_GP <- gpar(fontsize = FS$panel, fontface = "bold", fontfamily = "Arial")
@@ -185,7 +188,7 @@ save_fig_fn(draw_all, "Fig4_reversal_validation", W, H)
 
 cat("Fig4 saved. Reversal pairs:\n")
 print(data.frame(row = pa$rowlab, hr = pa$lab1), row.names = FALSE)
-cat("\nGLASS / TCGA ratio by signature:\n")
+cat("\nTCGA glioma vs GLASS HR (per 1 SD) by signature:\n")
 print(data.frame(signature = cc$signature, tcga = round(cc$HR.tcga, 2),
-                 glass = round(cc$HR.glass, 2), ratio = round(cc$ratio, 2)),
+                 glass = round(cc$HR.glass, 2)),
       row.names = FALSE)

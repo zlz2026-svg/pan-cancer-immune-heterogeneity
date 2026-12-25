@@ -170,12 +170,19 @@ out <- list()
 for (nm in names(signatures)) {
   s <- res[res$signature == nm, ]
   p0 <- pool(s$b0, s$se0); p1 <- pool(s$b1, s$se1); p2 <- pool(s$b2, s$se2)
-  att <- if (is.na(p0["HR"]) || is.na(p1["HR"])) NA else (p1["HR"] - 1) / (p0["HR"] - 1)
+  # 2026-12-25 (B2): 与 Table S6 定义对齐 —— log-HR 保留比（%），
+  # 即 100 × log(HR_adj)/log(HR_unadj)。旧字段用 (HR_adj-1)/(HR_unadj-1)，
+  # 与表中数值不一致（例如 TLS 旧值 121.9% vs 表中 +123%）。
+  att <- if (is.na(p0["HR"]) || is.na(p1["HR"]) || p0["HR"] <= 0 || p1["HR"] <= 0) {
+    NA_real_
+  } else {
+    100 * log(p1["HR"]) / log(p0["HR"])
+  }
   out[[nm]] <- data.frame(signature = nm,
     HR_unadj = p0["HR"], lo_unadj = p0["lo"], hi_unadj = p0["hi"], p_unadj = p0["p"], k_unadj = p0["k"],
     HR_adj   = p1["HR"], lo_adj   = p1["lo"], hi_adj   = p1["hi"], p_adj   = p1["p"],
     HR_alt   = p2["HR"], lo_alt   = p2["lo"], hi_alt   = p2["hi"], p_alt   = p2["p"],
-    retained_fraction = att, stringsAsFactors = FALSE)
+    retained_loghr_pct = att, stringsAsFactors = FALSE)
 }
 P <- do.call(rbind, out)
 write.csv(P, "results/prolif_adj/pooled_prolifadj.csv", row.names = FALSE)

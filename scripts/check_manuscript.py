@@ -33,6 +33,16 @@ def docx_text(path):
 def nums(t):
     return Counter(re.findall(r'\d+(?:[.,]\d+)?', t))
 
+def parse_allow(s):
+    """Parse an allowance string into a Counter (multiplicity preserved).
+    2026-12-25: semicolons may be used instead of commas so that thousands-
+    separated numbers such as 9,186 or 2,000 can be declared verbatim."""
+    if not s:
+        return Counter()
+    sep = ';' if ';' in s else ','
+    return Counter(x.strip() for x in s.split(sep) if x.strip())
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--md', required=True)
@@ -58,10 +68,13 @@ def main():
     if a.baseline_docx:
         _, btext = docx_text(a.baseline_docx)
         only_md, only_base = nums(md) - nums(btext), nums(btext) - nums(md)
-        allowed = Counter({x.strip(): 1 for x in a.allow_added.split(',')}) if a.allow_added else Counter()
+        # 2026-12-25: Counter(list) instead of Counter(dict) so that a value
+        # changed in two places (e.g. Results + Table S3) can be declared twice;
+        # the old comprehension collapsed duplicates to a cap of 1.
+        allowed = parse_allow(a.allow_added)
         waived = +Counter({k: min(v, allowed.get(k, 0)) for k, v in only_md.items()})
         only_md = only_md - waived
-        allowed_rm = Counter({x.strip(): 1 for x in a.allow_removed.split(',')}) if a.allow_removed else Counter()
+        allowed_rm = parse_allow(a.allow_removed)
         waived_rm = +Counter({k: min(v, allowed_rm.get(k, 0)) for k, v in only_base.items()})
         only_base = only_base - waived_rm
         if not only_base and (only_md == Counter() or a.allow_additions):

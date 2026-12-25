@@ -1,6 +1,6 @@
 ﻿cancer,germ_layer,eligible_n,modelled_n,deaths,covariates
 BLCA,endoderm,407,405,178,age+sex+stage
-CESC,endoderm,304,291,71,age+sex
+CESC,endoderm,304,291,71,age
 CHOL,endoderm,36,36,18,age+sex+stage
 COAD,endoderm,286,282,69,age+sex+stage
 ESCA,endoderm,181,181,76,age+sex+stage
@@ -8,7 +8,7 @@ LIHC,endoderm,369,363,128,age+sex+stage
 LUAD,endoderm,513,500,187,age+sex+stage
 LUSC,endoderm,498,491,215,age+sex+stage
 PAAD,endoderm,178,177,93,age+sex+stage
-PRAD,endoderm,495,495,10,age+sex
+PRAD,endoderm,495,495,10,age
 READ,endoderm,91,91,16,age+sex+stage
 STAD,endoderm,414,388,160,age+sex+stage
 THCA,endoderm,504,503,16,age+sex+stage
@@ -19,10 +19,10 @@ KICH,mesoderm,66,65,10,age+sex+stage
 KIRC,mesoderm,530,528,173,age+sex+stage
 KIRP,mesoderm,288,285,44,age+sex+stage
 MESO,mesoderm,87,85,74,age+sex+stage
-OV,mesoderm,420,418,263,age+sex
+OV,mesoderm,420,418,263,age
 SARC,mesoderm,258,258,98,age+sex
-UCEC,mesoderm,180,178,33,age+sex
-UCS,mesoderm,57,56,35,age+sex
+UCEC,mesoderm,180,178,33,age
+UCS,mesoderm,57,56,35,age
 BRCA,ectoderm,1091,1077,151,age+sex+stage
 GBM,ectoderm,152,152,120,age+sex
 HNSC,ectoderm,518,517,220,age+sex+stage
