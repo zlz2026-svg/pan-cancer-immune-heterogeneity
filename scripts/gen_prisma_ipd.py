@@ -58,7 +58,7 @@ rows = [
     ("Discussion: Summary of evidence", "24", "Main findings and strength of evidence", "Discussion"),
     ("Discussion: Limitations", "25", "Limitations at study and review level", "Discussion (Limitations)"),
     ("Discussion: Conclusions", "26", "General interpretation and implications", "Discussion"),
-    ("Funding", "27", "Sources of funding", "Acknowledgements \u2014 National Natural Science Foundation of China (82505273 to L.Z.; 82403724 to Q.F.); Zhejiang Provincial Natural Science Foundation of China (LQ24H160041 to L.Z.; LQN25H160043 to Q.F.); Zhejiang Provincial People's Hospital Seed Fund (ZRY2022J004 to L.Z.)"),
+    ("Funding", "27", "Sources of funding", "Acknowledgements \u2014 National Natural Science Foundation of China (82505273 to L.Z.; 82403724 to Q.F.)"),
     ("IPD integrity reporting", "A3", "Important issues found in checking IPD, or none", "N/A \u2014 no issues found; see Methods"),
 ]
 
